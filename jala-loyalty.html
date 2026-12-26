@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بطاقة ولاء جالا كافيه</title>
+<meta name="claude:search" content="بطاقة ولاء لمقهى جالا كافيه. يصور العميل باركود الكاشير بعد الشراء فينضاف ختم، وبعد خمسة أختام تكون القهوة التالية مجانية.">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#5a0c1f;--card:#fbf5f0;--ink:#5a0c1f;--soft:#6b3a44;--ring:#5a0c1f;--line:#b98d93;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#5a0c1f;--card:#fbf5f0;--ink:#5a0c1f;--soft:#6b3a44;--ring:#5a0c1f;--line:#b98d93}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#5a0c1f;--card:#fbf5f0;--ink:#5a0c1f;--soft:#6b3a44;--ring:#5a0c1f;--line:#b98d93}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,sans-serif;padding:20px}
+main{max-width:380px;margin:auto;text-align:center}
+h1{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:2.6rem;margin:0}
+p{color:var(--soft);margin:4px 0 16px}
+.card{background:var(--card);border-radius:28px 28px 12px 12px;padding:20px}
+.stamps{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.s{width:84px;height:84px;border-radius:50%;border:2px dashed var(--line);display:grid;place-items:center;font:1.6rem Lalezar,sans-serif;color:var(--soft)}
+.s.on{border:6px double var(--ring);color:var(--ring);transform:rotate(-12deg)}
+.s.free{border-style:solid}
+#msg{font-weight:700;color:var(--ink);margin:16px 0}
+#qr{background:#fff;padding:12px;display:inline-block;border-radius:8px;min-height:164px;min-width:164px;color:#000}
+#qr img,#qr canvas{max-width:100%}
+input,button{font:inherit;padding:12px;border-radius:10px;border:1px solid var(--line);width:100%;margin-top:8px}
+input{background:var(--card);color:var(--ink);text-align:center}
+button{background:var(--ink);color:var(--card);font-weight:700;cursor:pointer}
+details{margin-top:20px}summary{cursor:pointer;color:var(--soft)}
+h1,main>p{color:#fbf5f0}
+button{background:#5a0c1f;color:#fbf5f0}
+</style>
+</head>
+<body>
+<main>
+<h1>جالا كافيه</h1>
+<p>خمس قهوات، والسادسة علينا</p>
+<div class="card">
+<div class="stamps" id="stamps"></div>
+<div id="msg" aria-live="polite"></div>
+<div id="qr"></div>
+<button id="redeem" hidden>استلمت قهوتي المجانية</button>
+
+</div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+let d={n:0,id:'JL-'+Math.floor(100000+Math.random()*900000)};
+try{d=JSON.parse(localStorage.getItem('jala'))||d}catch(e){}
+const $=i=>document.getElementById(i);
+function save(){try{localStorage.setItem('jala',JSON.stringify(d))}catch(e){}}
+function draw(){
+ $('stamps').innerHTML=[1,2,3,4,5].map(i=>`<div class="s ${i<=d.n?'on':''}">${i<=d.n?'جالا':i}</div>`).join('')+`<div class="s free ${d.n>=5?'on':''}">مجاناً</div>`;
+ $('msg').textContent=d.n>=5?'مبروك! قهوتك المجانية جاهزة':'عدد القهوات المتبقية: '+(5-d.n);
+ $('redeem').hidden=d.n<5;
+}
+function scan(){
+ if(location.hash!=='#add')return;
+ try{history.replaceState(null,'',location.pathname)}catch(e){}
+ if(d.n<5){d.n++;save()}
+ draw();
+}
+$('redeem').onclick=()=>{d.n=0;save();draw()};
+addEventListener('hashchange',()=>location.hash==='#qr'?location.reload():scan());
+$('qr').hidden=true;
+draw();scan();
+if(location.hash==='#qr'){
+ $('stamps').hidden=$('redeem').hidden=true;
+ $('msg').textContent='صوّر الباركود بعد الشراء وخذ ختمك';
+ $('qr').hidden=false;
+ try{new QRCode($('qr'),{text:location.href.split('#')[0]+'#add',width:240,height:240})}catch(e){$('qr').hidden=true}
+}
+</script>
+</body>
+</html>
